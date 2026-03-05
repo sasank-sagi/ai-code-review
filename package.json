@@ -1,0 +1,183 @@
+{
+  "name": "ai-code-review",
+  "displayName": "AI Code Review",
+  "description": "Review your code with Claude, OpenAI, or Gemini. Get inline diagnostics and categorized feedback in a rich panel.",
+  "version": "0.1.0",
+  "publisher": "sasank-sagi",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "code review",
+    "claude",
+    "openai",
+    "gemini",
+    "lint",
+    "anthropic"
+  ],
+  "icon": "media/AICR-2.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sasank-sagi/ai-code-review"
+  },
+  "license": "MIT",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onSaveTextDocument"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiCodeReview.reviewSelection",
+        "title": "Review Selection",
+        "category": "AI Code Review"
+      },
+      {
+        "command": "aiCodeReview.reviewFile",
+        "title": "Review File",
+        "category": "AI Code Review"
+      },
+      {
+        "command": "aiCodeReview.toggleOnSave",
+        "title": "Toggle On-Save Review",
+        "category": "AI Code Review"
+      },
+      {
+        "command": "aiCodeReview.clearDiagnostics",
+        "title": "Clear Diagnostics",
+        "category": "AI Code Review"
+      },
+      {
+        "command": "aiCodeReview.openSettings",
+        "title": "Open Settings",
+        "category": "AI Code Review"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "aiCodeReview.reviewSelection",
+          "when": "editorHasSelection",
+          "group": "1_modification@100"
+        },
+        {
+          "command": "aiCodeReview.reviewFile",
+          "when": "editorIsOpen",
+          "group": "1_modification@101"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "aiCodeReview.reviewSelection",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "aiCodeReview.reviewFile",
+          "when": "editorIsOpen"
+        },
+        {
+          "command": "aiCodeReview.toggleOnSave"
+        },
+        {
+          "command": "aiCodeReview.clearDiagnostics"
+        },
+        {
+          "command": "aiCodeReview.openSettings"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI Code Review",
+      "properties": {
+        "aiCodeReview.provider": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "openai",
+            "gemini"
+          ],
+          "default": "claude",
+          "description": "The AI provider to use for code review.",
+          "enumDescriptions": [
+            "Anthropic Claude (claude-sonnet-4-6)",
+            "OpenAI GPT (gpt-4o)",
+            "Google Gemini (gemini-1.5-pro)"
+          ]
+        },
+        "aiCodeReview.apiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "API key for the selected AI provider. Get your key from:\n- Claude: https://console.anthropic.com\n- OpenAI: https://platform.openai.com\n- Gemini: https://aistudio.google.com"
+        },
+        "aiCodeReview.model": {
+          "type": "string",
+          "default": "",
+          "description": "Override the default model for the selected provider. Leave empty to use the provider default."
+        },
+        "aiCodeReview.enableOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically run a code review whenever you save a file."
+        },
+        "aiCodeReview.reviewCategories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "security",
+              "performance",
+              "bestPractices",
+              "bugs",
+              "documentation"
+            ]
+          },
+          "default": [
+            "security",
+            "performance",
+            "bestPractices",
+            "bugs",
+            "documentation"
+          ],
+          "description": "Which review categories to include in AI feedback."
+        },
+        "aiCodeReview.maxFileLines": {
+          "type": "number",
+          "default": 500,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Maximum number of lines to send for review. Files exceeding this will be truncated."
+        },
+        "aiCodeReview.showInlineDecorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inline diagnostic squiggles on problematic lines."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "npm run compile && vsce package",
+    "publish": "npm run compile && vsce publish",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.0",
+    "@google/generative-ai": "^0.21.0",
+    "openai": "^4.77.0"
+  }
+}
